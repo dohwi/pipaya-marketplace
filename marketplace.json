@@ -6,8 +6,8 @@
       "id": "quota-monitor",
       "repo": "dohwi/pipaya-extensions",
       "dir": "quota-monitor",
-      "ref": "quota-monitor-v0.15.3",
-      "sha256": "f6433e082490cae4f762ad67ba9d34ef971d34017240a1e40bee403ccf1757d3"
+      "ref": "quota-monitor-v0.15.4",
+      "sha256": "76b701277b76c1ce0d038a2bf34bf03a4542ccdfbbf0c0b564cab90a017d9b15"
     },
     {
       "id": "server-sync",
