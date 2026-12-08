@@ -168,12 +168,25 @@ test("canary: overlay mistakes are reported", () => {
 	expect(errs).toEqual(["canary.json: extensions must be an array"]);
 });
 
-test("canary: shipped canary.json is valid and only retires quota-monitor for cliproxy-quota", () => {
+test("canary: removed drops a stable listing; misuse is reported", () => {
+	const stable: Listings = { name: "m", extensions: [{ id: "a", repo: "o/r", ref: "a-v1.0.0", sha256: H }, { id: "b", repo: "o/r", ref: "b-v1.0.0", sha256: H }] };
+	const errs: string[] = [];
+	const c = canaryListings(stable, { extensions: [{ id: "a", removed: true }] }, errs);
+	expect(errs).toEqual([]);
+	expect(c.extensions.map((e) => e.id)).toEqual(["b"]);
+	expect(stable.extensions).toHaveLength(2);
+	canaryListings(stable, { extensions: [{ id: "x", removed: true }, { id: "b", removed: true, ref: "b-v2.0.0" }, { id: "a", removed: false as never }] }, errs);
+	expect(errs.join("\n")).toContain('"x" is removed but not listed');
+	expect(errs.filter((e) => e.includes("stand alone"))).toHaveLength(2);
+});
+
+test("canary: shipped canary.json is valid and swaps quota-monitor for cliproxy-quota", () => {
 	const errs: string[] = [];
 	const c = canaryListings(good, readJson<Overlay>(CANARY_FILE), errs);
 	expect(errs).toEqual([]);
 	expect(validateListings(c)).toEqual([]);
-	expect(c.extensions.find((e) => e.id === "quota-monitor")).toMatchObject({ replacedBy: "cliproxy-quota" });
+	expect(c.extensions.some((e) => e.id === "quota-monitor")).toBe(false);
+	expect(c.extensions.some((e) => e.id === "cliproxy-quota")).toBe(true);
 	expect(good.extensions.some((e) => e.deprecated || e.id === "cliproxy-quota")).toBe(false);
 });
 

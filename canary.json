@@ -2,8 +2,7 @@
   "extensions": [
     {
       "id": "quota-monitor",
-      "deprecated": "CLIProxy Quota로 대체되었습니다 · Replaced by CLIProxy Quota",
-      "replacedBy": "cliproxy-quota"
+      "removed": true
     },
     {
       "id": "cliproxy-quota",
