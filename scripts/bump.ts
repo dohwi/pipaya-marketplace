@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
-// Usage: bun scripts/bump.ts   move every listing to the newest `<id>-v<version>` tag of its repo, then rebuild index.json
+// Usage: bun scripts/bump.ts   move every listing to the newest `<id>-v<version>` tag of its repo, then rebuild index.json and canary-index.json
 //
 // The release of an extension is its tag: once `<id>-v1.2.3` exists, this pins it (commit or sha256, same as pin.ts)
 // and the catalog follows. CI runs it on a timer, so a maintainer only bumps the version in the extension's package.json.
 import { writeFileSync } from "node:fs";
-import { type Listing, type Listings, LISTING_FILE, INDEX_FILE, readJson, sha256Hex } from "./lib.ts";
-import { buildIndex } from "./build-index.ts";
+import { type Listing, type Listings, LISTING_FILE, readJson, sha256Hex } from "./lib.ts";
+import { buildBoth } from "./build-index.ts";
 
 /** `1.2.3` or `1.2.3-rc.1` as comparable parts; null for anything else. Pre-releases are never picked. */
 const semver = (v: string): number[] | null => {
@@ -70,8 +70,9 @@ if (import.meta.main) {
 	const moved = await bump(src, { token });
 	if (!moved.length) { console.log("every listing is on its newest tag"); process.exit(0); }
 	// Build first: a tag whose package does not read stops here, before anything is written.
-	const index = await buildIndex(src, { token });
+	// The canary catalog is stable plus canary.json, so it follows the same releases.
+	const out = await buildBoth(src, { token });
 	writeFileSync(LISTING_FILE, JSON.stringify(src, null, 2) + "\n");
-	writeFileSync(INDEX_FILE, JSON.stringify(index, null, 2) + "\n");
+	for (const [file, text] of out) writeFileSync(file, text);
 	console.log(moved.join("\n"));
 }

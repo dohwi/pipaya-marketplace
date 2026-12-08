@@ -1,12 +1,12 @@
 #!/usr/bin/env bun
-// Reads marketplace.json and each extension's own files, writes index.json.
-//   bun scripts/build-index.ts           write index.json
-//   bun scripts/build-index.ts --check   exit 1 when index.json is stale (CI)
+// Reads marketplace.json and each extension's own files, writes index.json; the same with canary.json applied on top, canary-index.json.
+//   bun scripts/build-index.ts           write index.json and canary-index.json
+//   bun scripts/build-index.ts --check   exit 1 when either is stale (CI)
 // Name, version and description come from the extension (package.json or the client package's manifest);
 // the license comes from the GitHub repository. Set GITHUB_TOKEN to avoid API rate limits.
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { type Catalog, type Entry, ID, INDEX_FILE, LISTING_FILE, type Listing, type Listings, ROOT, readJson, sha256Hex, validateListings } from "./lib.ts";
+import { basename } from "node:path";
+import { CANARY_FILE, CANARY_INDEX_FILE, type Catalog, type Entry, ID, INDEX_FILE, LISTING_FILE, type Listing, type Listings, type Overlay, ROOT, canaryListings, readJson, sha256Hex, validateListings } from "./lib.ts";
 
 /** `pipaya.descriptions` of package.json: `{ "ko": "...", "en": "..." }`; anything malformed is dropped. */
 const translations = (pkg: any): { descriptions?: Record<string, string> } => {
@@ -66,15 +66,33 @@ export async function buildIndex(src: Listings, o: { root?: string; fetch?: type
 	return { name: src.name, ...(src.description ? { description: src.description } : {}), extensions };
 }
 
+/** The canary listings of these stable ones (canary.json applied); throws on a bad overlay. */
+export function canaryOf(src: Listings, overlay: Overlay = readJson<Overlay>(CANARY_FILE)): Listings {
+	const errs: string[] = [];
+	const c = canaryListings(src, overlay, errs);
+	if (errs.length) throw new Error(errs.join("\n"));
+	return c;
+}
+
+/** Both catalogs, as the text of index.json and canary-index.json. */
+export async function buildBoth(src: Listings, o: { token?: string } = {}): Promise<[string, string][]> {
+	const text = (c: Catalog) => JSON.stringify(c, null, 2) + "\n";
+	return [[INDEX_FILE, text(await buildIndex(src, o))], [CANARY_INDEX_FILE, text(await buildIndex(canaryOf(src), o))]];
+}
+
 if (import.meta.main) {
-	const next = JSON.stringify(await buildIndex(readJson<Listings>(LISTING_FILE), { token: process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN }), null, 2) + "\n";
-	if (process.argv.includes("--check")) {
-		let cur = "";
-		try { cur = readFileSync(INDEX_FILE, "utf8"); } catch { /* missing */ }
-		if (cur !== next) { console.error("index.json is stale: run `bun scripts/build-index.ts` and commit it"); process.exit(1); }
-		console.log("index.json up to date");
-	} else {
-		writeFileSync(INDEX_FILE, next);
-		console.log("wrote index.json");
+	const out = await buildBoth(readJson<Listings>(LISTING_FILE), { token: process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN });
+	let stale = false;
+	for (const [file, next] of out) {
+		const name = basename(file);
+		if (process.argv.includes("--check")) {
+			let cur = "";
+			try { cur = readFileSync(file, "utf8"); } catch { /* missing */ }
+			if (cur !== next) { console.error(`${name} is stale: run \`bun scripts/build-index.ts\` and commit it`); stale = true; } else console.log(`${name} up to date`);
+		} else {
+			writeFileSync(file, next);
+			console.log(`wrote ${name}`);
+		}
 	}
+	if (stale) process.exit(1);
 }

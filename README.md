@@ -70,6 +70,7 @@ Set `PIPAYA_MARKET_URL` to a raw `index.json` URL to read a remote catalog.
 - Run `bun scripts/build-index.ts` and commit the generated `index.json` (the app reads it; CI fails when it is stale).
 - **Updates follow the tags.** Once listed, a new tag `<id>-v<x.y.z>` is all it takes: the `bump` workflow pins the newest one and rebuilds `index.json` (hourly, on a release notice, or `bun scripts/bump.ts` locally). It never moves a listing back, and skips pre-releases.
 - **Retiring one.** Keep the listing (older apps still install it) and add `"deprecated": "<why, one line>"`, plus `"replacedBy": "<id>"` when another listing takes its place. The index carries both; the app shows the retired card after the live ones and points to the replacement.
+- **Canary channel.** `canary.json` lists only what differs for canary apps: an entry with an existing id is merged over that listing (e.g. `deprecated`/`replacedBy`, or another `ref` + `sha256`), a new id is a full listing added at the end. `build-index.ts` and `bump` write `canary-index.json` from `marketplace.json` + `canary.json`, so canary keeps every stable listing current; `index.json` never sees the overrides.
 
 ## Project structure
 
@@ -77,6 +78,8 @@ Set `PIPAYA_MARKET_URL` to a raw `index.json` URL to read a remote catalog.
 pipaya-marketplace/
 ├── marketplace.json      # where each extension lives (hand-written)
 ├── index.json            # generated: names, versions, licenses
+├── canary.json           # canary-only overrides and additions (hand-written)
+├── canary-index.json     # generated: stable + canary.json, read by canary apps
 ├── scripts/              # market.ts CLI, build-index.ts, pin.ts, bump.ts, tests
 └── .github/              # CI and README assets
 ```

@@ -70,6 +70,7 @@ bun scripts/market.ts remove server-sync
 - `bun scripts/build-index.ts`를 실행해 생성된 `index.json`을 커밋합니다. 앱이 이 파일을 읽고, 오래되면 CI가 실패합니다.
 - **업데이트는 태그를 따라갑니다.** 한 번 등록하면 새 태그 `<id>-v<x.y.z>`만 만들면 됩니다. `bump` 워크플로가 가장 새 태그로 고정하고 `index.json`을 다시 만듭니다(매시간, 릴리스 알림을 받을 때, 또는 로컬에서 `bun scripts/bump.ts`). 이전 버전으로 되돌리지 않고 프리릴리스는 건너뜁니다.
 - **지원 종료.** 이전 앱이 계속 설치할 수 있도록 항목은 남기고 `"deprecated": "<이유 한 줄>"`을 붙입니다. 대신할 확장이 있으면 `"replacedBy": "<id>"`도 붙입니다. 인덱스에 둘 다 실리고, 앱은 지원 종료된 카드를 뒤에 두고 대체 확장을 안내합니다.
+- **카나리 채널.** `canary.json`에는 카나리 앱에서 달라지는 것만 적습니다. 기존 id 항목은 해당 항목 위에 덮어쓰고(예: `deprecated`/`replacedBy`, 또는 다른 `ref` + `sha256`), 새 id는 전체 항목으로 끝에 추가됩니다. `build-index.ts`와 `bump`가 `marketplace.json` + `canary.json`으로 `canary-index.json`을 만들므로 카나리도 모든 안정 항목을 최신으로 유지하고, `index.json`에는 덮어쓴 내용이 들어가지 않습니다.
 
 ## 프로젝트 구조
 
@@ -77,6 +78,8 @@ bun scripts/market.ts remove server-sync
 pipaya-marketplace/
 ├── marketplace.json      # 확장 위치 목록 (직접 작성)
 ├── index.json            # 자동 생성: 이름, 버전, 라이선스
+├── canary.json           # 카나리 전용 덮어쓰기·추가 (직접 작성)
+├── canary-index.json     # 자동 생성: 안정 + canary.json, 카나리 앱이 읽음
 ├── scripts/              # market.ts CLI, build-index.ts, pin.ts, bump.ts, 테스트
 └── .github/              # CI, README 에셋
 ```

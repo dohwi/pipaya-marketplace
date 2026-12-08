@@ -1,0 +1,16 @@
+{
+  "extensions": [
+    {
+      "id": "quota-monitor",
+      "deprecated": "CLIProxy Quota로 대체되었습니다 · Replaced by CLIProxy Quota",
+      "replacedBy": "cliproxy-quota"
+    },
+    {
+      "id": "cliproxy-quota",
+      "repo": "dohwi/pipaya-extensions",
+      "dir": "cliproxy-quota",
+      "ref": "8fc0db323730f25d794f5314aeddcb635768dde4",
+      "sha256": "08a6dffb93d38fa7c36f79847f26aff57b3ffc2992a28823dab759876e01ad96"
+    }
+  ]
+}

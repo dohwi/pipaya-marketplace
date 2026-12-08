@@ -4,6 +4,9 @@ import { join } from "node:path";
 export const ROOT = join(import.meta.dir, "..");
 export const LISTING_FILE = join(ROOT, "marketplace.json");
 export const INDEX_FILE = join(ROOT, "index.json");
+/** Canary channel: changes on top of marketplace.json, built into canary-index.json. */
+export const CANARY_FILE = join(ROOT, "canary.json");
+export const CANARY_INDEX_FILE = join(ROOT, "canary-index.json");
 
 /** What a maintainer writes: only where the extension lives. Everything else is read from the source. */
 export type Listing = {
@@ -67,6 +70,27 @@ export function validateListings(c: Listings, root = ROOT): string[] {
 		} else if (!HEX64.test(e.sha256 ?? "")) errs.push(`${at}: sha256 must be 64 lowercase hex characters (run scripts/pin.ts)`);
 	}
 	return errs;
+}
+
+/** canary.json: each entry changes the stable listing of the same id (fields merged over it) or, for a new id, adds a full listing at the end. */
+const LISTING_KEYS = new Set(["id", "kind", "repo", "dir", "ref", "sha256", "commit", "deprecated", "replacedBy"]);
+export type Overlay = { extensions: (Partial<Listing> & { id: string })[] };
+
+/** The canary listings: stable ones with the overlay applied. Problems with the overlay itself go to `errs`. */
+export function canaryListings(stable: Listings, overlay: Overlay, errs: string[] = []): Listings {
+	if (!overlay || !Array.isArray(overlay.extensions)) { errs.push("canary.json: extensions must be an array"); return stable; }
+	const extensions = stable.extensions.map((l) => ({ ...l }));
+	const seen = new Set<string>();
+	for (const o of overlay.extensions) {
+		if (typeof o?.id !== "string" || !o.id) { errs.push("canary.json: every entry needs an id"); continue; }
+		if (seen.has(o.id)) errs.push(`canary.json: duplicate id "${o.id}"`);
+		for (const k of Object.keys(o)) if (!LISTING_KEYS.has(k)) errs.push(`canary.json: "${o.id}" has unknown field "${k}"`);
+		seen.add(o.id);
+		const i = extensions.findIndex((l) => l.id === o.id);
+		if (i >= 0) extensions[i] = { ...extensions[i]!, ...o };
+		else extensions.push({ ...o } as Listing);
+	}
+	return { ...stable, extensions };
 }
 
 export function loadIndex(): Catalog {
