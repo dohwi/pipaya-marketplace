@@ -105,3 +105,34 @@ test("bump picks the newest release tag and never moves back", async () => {
 	expect(src.extensions[1]).toMatchObject({ ref: "old-v0.2.0", commit: C });
 	expect(src.extensions[2]).toMatchObject({ ref: "qm-v2.0.0", sha256: sha256Hex("pkg") });
 });
+
+test("a retired listing says why and names its replacement, which must be in the catalog", () => {
+	const C = "a".repeat(40), S = "b".repeat(64);
+	const live = { id: "new", repo: "o/r", ref: "new-v1.0.0", sha256: S };
+	const ok = validateListings({ name: "x", extensions: [{ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: S, deprecated: "Use new", replacedBy: "new" }, live] });
+	expect(ok).toEqual([]);
+	const bad = validateListings({ name: "x", extensions: [
+		{ id: "a", repo: "o/r", ref: "a-v1.0.0", sha256: S, deprecated: " " },
+		{ id: "b", repo: "o/r", ref: "b-v1.0.0", sha256: S, replacedBy: "new" },
+		{ id: "c", repo: "o/r", ref: "c-v1.0.0", sha256: S, deprecated: "x", replacedBy: "missing" },
+		{ id: "d", kind: "server", repo: "o/r", ref: "d-v1.0.0", commit: C, deprecated: "x", replacedBy: "d" },
+		{ id: "e", repo: "o/r", ref: "e-v1.0.0", sha256: S, deprecated: "x".repeat(301) },
+		live,
+	] }).join("\n");
+	expect(bad).toContain(`"a": deprecated must be`);
+	expect(bad).toContain(`"b": replacedBy needs deprecated`);
+	expect(bad).toContain(`"c": replacedBy must name another`);
+	expect(bad).toContain(`"d": replacedBy must name another`);
+	expect(bad).toContain(`"e": deprecated must be`);
+});
+
+test("the index carries deprecated and replacedBy as listed", async () => {
+	const pkg = JSON.stringify({ manifest: { id: "old", name: "Old", version: "1.0.0" }, code: "x" });
+	const fake = (async (url: string) => (String(url).includes("raw.githubusercontent.com") && String(url).endsWith(".json") && !String(url).endsWith("package.json") ? new Response(pkg) : new Response("", { status: 404 }))) as unknown as typeof fetch;
+	const idx = await buildIndex({ name: "m", extensions: [{ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: sha256Hex(pkg), deprecated: " Use x ", replacedBy: "old2" }, { id: "old2", repo: "o/r", ref: "old2-v1.0.0", sha256: sha256Hex(pkg) }] }, { fetch: fake }).catch((e) => e);
+	// old2's package says "old": the build refuses it, so check the first entry through a catalog of one
+	expect(String(idx)).toContain("old2");
+	const one = await buildIndex({ name: "m", extensions: [{ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: sha256Hex(pkg), deprecated: " Use x " }] }, { fetch: fake });
+	expect(one.extensions[0]).toMatchObject({ id: "old", deprecated: "Use x" });
+	expect(one.extensions[0]!.replacedBy).toBeUndefined();
+});

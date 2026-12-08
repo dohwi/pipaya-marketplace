@@ -69,6 +69,7 @@ bun scripts/market.ts remove server-sync
 - **클라이언트 확장**: 폴더에 `dist/<id>.json`이 담긴 태그를 만든 뒤 `bun scripts/pin.ts my-ui my-ui-v1.0.0`으로 태그와 `sha256`을 기록합니다. `ref`는 태그나 커밋이어야 하며 브랜치는 안 됩니다.
 - `bun scripts/build-index.ts`를 실행해 생성된 `index.json`을 커밋합니다. 앱이 이 파일을 읽고, 오래되면 CI가 실패합니다.
 - **업데이트는 태그를 따라갑니다.** 한 번 등록하면 새 태그 `<id>-v<x.y.z>`만 만들면 됩니다. `bump` 워크플로가 가장 새 태그로 고정하고 `index.json`을 다시 만듭니다(매시간, 릴리스 알림을 받을 때, 또는 로컬에서 `bun scripts/bump.ts`). 이전 버전으로 되돌리지 않고 프리릴리스는 건너뜁니다.
+- **지원 종료.** 이전 앱이 계속 설치할 수 있도록 항목은 남기고 `"deprecated": "<이유 한 줄>"`을 붙입니다. 대신할 확장이 있으면 `"replacedBy": "<id>"`도 붙입니다. 인덱스에 둘 다 실리고, 앱은 지원 종료된 카드를 뒤에 두고 대체 확장을 안내합니다.
 
 ## 프로젝트 구조
 

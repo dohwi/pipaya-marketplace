@@ -69,6 +69,7 @@ Set `PIPAYA_MARKET_URL` to a raw `index.json` URL to read a remote catalog.
 - **Client extension**: tag a release that contains `<dir>/dist/<id>.json`, then run `bun scripts/pin.ts my-ui my-ui-v1.0.0` to record the tag and its `sha256`. `ref` must be a tag or commit, never a branch.
 - Run `bun scripts/build-index.ts` and commit the generated `index.json` (the app reads it; CI fails when it is stale).
 - **Updates follow the tags.** Once listed, a new tag `<id>-v<x.y.z>` is all it takes: the `bump` workflow pins the newest one and rebuilds `index.json` (hourly, on a release notice, or `bun scripts/bump.ts` locally). It never moves a listing back, and skips pre-releases.
+- **Retiring one.** Keep the listing (older apps still install it) and add `"deprecated": "<why, one line>"`, plus `"replacedBy": "<id>"` when another listing takes its place. The index carries both; the app shows the retired card after the live ones and points to the replacement.
 
 ## Project structure
 

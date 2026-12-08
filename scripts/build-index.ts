@@ -6,7 +6,7 @@
 // the license comes from the GitHub repository. Set GITHUB_TOKEN to avoid API rate limits.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Catalog, type Entry, ID, INDEX_FILE, LISTING_FILE, type Listings, ROOT, readJson, sha256Hex, validateListings } from "./lib.ts";
+import { type Catalog, type Entry, ID, INDEX_FILE, LISTING_FILE, type Listing, type Listings, ROOT, readJson, sha256Hex, validateListings } from "./lib.ts";
 
 /** `pipaya.descriptions` of package.json: `{ "ko": "...", "en": "..." }`; anything malformed is dropped. */
 const translations = (pkg: any): { descriptions?: Record<string, string> } => {
@@ -23,6 +23,7 @@ export async function buildIndex(src: Listings, o: { root?: string; fetch?: type
 	const errs = validateListings(src, root);
 	if (errs.length) throw new Error(errs.join("\n"));
 	const extensions: Entry[] = [];
+	const retired = (l: Listing) => ({ ...(l.deprecated ? { deprecated: l.deprecated.trim() } : {}), ...(l.replacedBy ? { replacedBy: l.replacedBy } : {}) });
 	for (const l of src.extensions) {
 		const headers: Record<string, string> = { Accept: "application/vnd.github+json", ...(o.token ? { Authorization: `Bearer ${o.token}` } : {}) };
 		if (l.kind === "server") {
@@ -38,6 +39,7 @@ export async function buildIndex(src: Listings, o: { root?: string; fetch?: type
 				...(typeof pkg.pipaya?.companion === "string" && ID.test(pkg.pipaya.companion) && pkg.pipaya.companion.length <= 80 ? { companion: pkg.pipaya.companion } : {}),
 				author: authorName(pkg.author) ?? l.repo!.split("/")[0], ...(pkg.license ? { license: pkg.license } : {}),
 				homepage: `https://github.com/${l.repo}${l.dir ? `/tree/${l.ref}/${l.dir}` : ""}`, source: { type: "git", repo: l.repo!, ...(l.dir ? { dir: l.dir } : {}), ref: l.ref!, commit: l.commit! },
+				...retired(l),
 			});
 			continue;
 		}
@@ -58,6 +60,7 @@ export async function buildIndex(src: Listings, o: { root?: string; fetch?: type
 			id: l.id, kind: "client", name: m.name, description: m.description ?? "", ...translations(pkgJson), version: m.version,
 			author: l.repo!.split("/")[0], ...(spdx && spdx !== "NOASSERTION" ? { license: spdx } : {}),
 			homepage: `https://github.com/${l.repo}${l.dir ? `/tree/${l.ref}/${l.dir}` : ""}`, source: { type: "url", url, sha256: l.sha256! },
+			...retired(l),
 		});
 	}
 	return { name: src.name, ...(src.description ? { description: src.description } : {}), extensions };

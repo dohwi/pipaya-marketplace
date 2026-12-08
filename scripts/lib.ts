@@ -6,7 +6,13 @@ export const LISTING_FILE = join(ROOT, "marketplace.json");
 export const INDEX_FILE = join(ROOT, "index.json");
 
 /** What a maintainer writes: only where the extension lives. Everything else is read from the source. */
-export type Listing = { id: string; kind?: "server" | "client"; repo: string; dir?: string; ref: string; sha256?: string; commit?: string };
+export type Listing = {
+	id: string; kind?: "server" | "client"; repo: string; dir?: string; ref: string; sha256?: string; commit?: string;
+	/** Retired: why, in a line (shown on the card). Still installable, offered after the live ones. */
+	deprecated?: string;
+	/** Id of the listing that takes its place (must be in this catalog); the app points there. */
+	replacedBy?: string;
+};
 export type Listings = { name: string; description?: string; extensions: Listing[] };
 
 /** What the app and the CLI read (generated into index.json). */
@@ -16,6 +22,10 @@ export type Entry = {
 	author?: string; license?: string; homepage?: string; source: Source;
 	/** Server only: id of the client extension it needs (`pipaya.companion`); the app offers to install both. */
 	companion?: string;
+	/** Copied from the listing: retired, and why. */
+	deprecated?: string;
+	/** Copied from the listing: the id that replaces it. */
+	replacedBy?: string;
 };
 export type Catalog = { name: string; description?: string; extensions: Entry[] };
 
@@ -36,8 +46,14 @@ export function validateListings(c: Listings, root = ROOT): string[] {
 	const seen = new Set<string>();
 	if (!c.name) errs.push("name is required");
 	if (!Array.isArray(c.extensions)) return [...errs, "extensions must be an array"];
+	const ids = new Set(c.extensions.map((e) => e?.id));
 	for (const e of c.extensions) {
 		const at = `extension "${e.id}"`;
+		if (e.deprecated !== undefined && (typeof e.deprecated !== "string" || !e.deprecated.trim() || e.deprecated.length > 300)) errs.push(`${at}: deprecated must be a reason of 1-300 characters`);
+		if (e.replacedBy !== undefined) {
+			if (e.deprecated === undefined) errs.push(`${at}: replacedBy needs deprecated`);
+			if (typeof e.replacedBy !== "string" || !ids.has(e.replacedBy) || e.replacedBy === e.id) errs.push(`${at}: replacedBy must name another extension of this catalog`);
+		}
 		if (!ID.test(e.id ?? "")) errs.push(`${at}: id must be lowercase letters, digits and dashes`);
 		if (seen.has(e.id)) errs.push(`${at}: duplicate id`);
 		seen.add(e.id);
