@@ -72,9 +72,12 @@ export function validateListings(c: Listings, root = ROOT): string[] {
 	return errs;
 }
 
-/** canary.json: each entry changes the stable listing of the same id (fields merged over it) or, for a new id, adds a full listing at the end. */
-const LISTING_KEYS = new Set(["id", "kind", "repo", "dir", "ref", "sha256", "commit", "deprecated", "replacedBy"]);
-export type Overlay = { extensions: (Partial<Listing> & { id: string })[] };
+/**
+ * canary.json: each entry changes the stable listing of the same id (fields merged over it), drops it (`"removed": true`)
+ * or, for a new id, adds a full listing at the end.
+ */
+const LISTING_KEYS = new Set(["id", "kind", "repo", "dir", "ref", "sha256", "commit", "deprecated", "replacedBy", "removed"]);
+export type Overlay = { extensions: (Partial<Listing> & { id: string; removed?: true })[] };
 
 /** The canary listings: stable ones with the overlay applied. Problems with the overlay itself go to `errs`. */
 export function canaryListings(stable: Listings, overlay: Overlay, errs: string[] = []): Listings {
@@ -87,6 +90,12 @@ export function canaryListings(stable: Listings, overlay: Overlay, errs: string[
 		for (const k of Object.keys(o)) if (!LISTING_KEYS.has(k)) errs.push(`canary.json: "${o.id}" has unknown field "${k}"`);
 		seen.add(o.id);
 		const i = extensions.findIndex((l) => l.id === o.id);
+		if ("removed" in o) {
+			if (o.removed !== true || Object.keys(o).length !== 2) errs.push(`canary.json: "${o.id}" removed must be true and stand alone`);
+			else if (i < 0) errs.push(`canary.json: "${o.id}" is removed but not listed in marketplace.json`);
+			else extensions.splice(i, 1);
+			continue;
+		}
 		if (i >= 0) extensions[i] = { ...extensions[i]!, ...o };
 		else extensions.push({ ...o } as Listing);
 	}
