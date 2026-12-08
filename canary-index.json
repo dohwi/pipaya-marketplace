@@ -1,0 +1,66 @@
+{
+  "name": "pipaya-marketplace",
+  "description": "Community extensions for pipaya",
+  "extensions": [
+    {
+      "id": "quota-monitor",
+      "kind": "client",
+      "name": "Quota Monitor",
+      "description": "Claude · GPT · Mistral · Antigravity의 5시간·주간 잔량을 2줄 미니 막대 타일과 팝오버로 표시합니다(데스크톱 상단 바, 모바일 사이드바 상단). 두 가지 출처를 읽습니다: cliproxyapi-plugin-quota-monitor 플러그인을 설치한 CLIProxyAPI 서버(주소·관리 키를 넣은 경우), 그리고 pipaya 설정 → 에이전트 CLI에 로그인한 계정(Claude CLI · Codex CLI · AGY CLI 타일, 계정별 잔량). Antigravity는 좌측 Gemini · 우측 Claude 잔량입니다(Claude 미지원 풀은 Gemini만 표시).",
+      "descriptions": {
+        "ko": "Claude · GPT · Mistral · Antigravity의 5시간·주간 잔량을 2줄 미니 막대 타일과 팝오버로 표시합니다(데스크톱 상단 바, 모바일 사이드바 상단). 두 가지 출처를 읽습니다: cliproxyapi-plugin-quota-monitor 플러그인을 설치한 CLIProxyAPI 서버(주소·관리 키를 넣은 경우), 그리고 pipaya 설정 → 에이전트 CLI에 로그인한 계정(Claude CLI · Codex CLI · AGY CLI 타일, 계정별 잔량). Antigravity는 좌측 Gemini · 우측 Claude 잔량입니다(Claude 미지원 풀은 Gemini만 표시)."
+      },
+      "version": "0.15.6",
+      "author": "dohwi",
+      "license": "MIT",
+      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/quota-monitor-v0.15.6/quota-monitor",
+      "source": {
+        "type": "url",
+        "url": "https://raw.githubusercontent.com/dohwi/pipaya-extensions/quota-monitor-v0.15.6/quota-monitor/dist/quota-monitor.json",
+        "sha256": "4e7fae6e21f16a3dee72fa9e3879f4b5348210b2bb56ad371e8b2e9eb8e60e6a"
+      },
+      "deprecated": "CLIProxy Quota로 대체되었습니다 · Replaced by CLIProxy Quota",
+      "replacedBy": "cliproxy-quota"
+    },
+    {
+      "id": "server-sync",
+      "kind": "server",
+      "name": "Server Sync",
+      "description": "Keeps two pipaya servers in step, both ways, with .gitignore-style file-based sync rules (`syncignore`). The primary wins a conflict. Secrets and local code only when explicitly allowed.",
+      "descriptions": {
+        "en": "Makes this server match a primary pipaya server. Connect with the link from the primary's Devices tab, then choose what to include or exclude in detail using .gitignore-style rules (syncignore) from the page, file, or agent. API keys, tokens, and unreviewed local extension code only travel when their security switches are turned on.",
+        "ko": "이 서버를 기준 서버와 똑같이 맞춥니다. 기준 서버의 기기 탭에서 받은 연결 링크로 연결한 뒤, 상태 패널·파일·에이전트에서 .gitignore 방식의 동기화 규칙(syncignore)으로 동기화할 항목과 제외할 항목을 세밀하게 정할 수 있습니다. API 키·토큰과 직접 만든 확장 코드는 아래 보안 스위치를 켤 때만 넘어옵니다."
+      },
+      "version": "0.19.1",
+      "author": "dohwi",
+      "license": "MIT",
+      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/server-sync-v0.19.1/server-sync",
+      "source": {
+        "type": "git",
+        "repo": "dohwi/pipaya-extensions",
+        "dir": "server-sync",
+        "ref": "server-sync-v0.19.1",
+        "commit": "065a1519e7b7273c9687fb511c3d274149c27b5e"
+      }
+    },
+    {
+      "id": "cliproxy-quota",
+      "kind": "client",
+      "name": "CLIProxy Quota",
+      "description": "Feeds the accounts of a CLIProxyAPI server (with the cliproxyapi-plugin-quota-monitor plugin) into pipaya's own limit strip: each provider (Claude, Codex, Gemini, Antigravity, Mistral) gets a CLIProxy tile beside the agent CLIs, every account with its 5-hour, weekly and monthly windows in the sheet. Draws nothing itself; needs a pipaya app with account limits.",
+      "descriptions": {
+        "en": "Feeds the accounts of a CLIProxyAPI server (with the cliproxyapi-plugin-quota-monitor plugin) into pipaya's own limit strip: each provider (Claude, Codex, Gemini, Antigravity, Mistral) gets a CLIProxy tile beside the agent CLIs, every account with its 5-hour, weekly and monthly windows in the sheet. Draws nothing itself; needs a pipaya app with account limits.",
+        "ko": "CLIProxyAPI 서버(cliproxyapi-plugin-quota-monitor 플러그인 설치)의 계정 잔량을 pipaya 앱의 잔량 표시줄에 넣어 줍니다. 공급자(Claude · Codex · Gemini · Antigravity · Mistral)마다 에이전트 CLI 옆에 CLIProxy 타일이 생기고, 계정별 5시간 · 주간 · 월간 잔량은 시트에서 봅니다. 화면은 앱이 그리며, 계정 잔량을 지원하는 pipaya 앱이 필요합니다."
+      },
+      "version": "1.0.0",
+      "author": "dohwi",
+      "license": "MIT",
+      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/5472f63463a9c16ea1218d6836f7acaebece7c0e/cliproxy-quota",
+      "source": {
+        "type": "url",
+        "url": "https://raw.githubusercontent.com/dohwi/pipaya-extensions/5472f63463a9c16ea1218d6836f7acaebece7c0e/cliproxy-quota/dist/cliproxy-quota.json",
+        "sha256": "cf277859aa9f02915eb6185bdaa939c1713bfbbf45d8a6a91243f26e17613308"
+      }
+    }
+  ]
+}

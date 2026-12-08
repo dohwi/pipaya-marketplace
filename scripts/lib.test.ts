@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { type Listings, readJson, LISTING_FILE, sha256Hex, validateListings } from "./lib.ts";
-import { buildIndex } from "./build-index.ts";
+import { CANARY_FILE, type Listings, type Overlay, canaryListings, readJson, LISTING_FILE, sha256Hex, validateListings } from "./lib.ts";
+import { buildIndex, canaryOf } from "./build-index.ts";
 
 const good = readJson<Listings>(LISTING_FILE);
 const H = "a".repeat(64);
@@ -135,4 +135,59 @@ test("the index carries deprecated and replacedBy as listed", async () => {
 	const one = await buildIndex({ name: "m", extensions: [{ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: sha256Hex(pkg), deprecated: " Use x " }] }, { fetch: fake });
 	expect(one.extensions[0]).toMatchObject({ id: "old", deprecated: "Use x" });
 	expect(one.extensions[0]!.replacedBy).toBeUndefined();
+});
+
+test("canary: stable listings with canary.json applied, stable left as is", () => {
+	const stable: Listings = { name: "m", extensions: [
+		{ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: H },
+		{ id: "s", kind: "server", repo: "o/r", ref: "s-v1.0.0", commit: C },
+	] };
+	const before = JSON.stringify(stable);
+	const errs: string[] = [];
+	const c = canaryListings(stable, { extensions: [
+		{ id: "old", deprecated: "Replaced", replacedBy: "new" },
+		{ id: "new", repo: "o/r", dir: "new", ref: C, sha256: H },
+	] }, errs);
+	expect(errs).toEqual([]);
+	expect(JSON.stringify(stable)).toBe(before);
+	expect(c.extensions.map((e) => e.id)).toEqual(["old", "s", "new"]);
+	expect(c.extensions[0]).toEqual({ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: H, deprecated: "Replaced", replacedBy: "new" });
+	expect(validateListings(c)).toEqual([]);
+});
+
+test("canary: overlay mistakes are reported", () => {
+	const stable: Listings = { name: "m", extensions: [{ id: "a", repo: "o/r", ref: "a-v1.0.0", sha256: H }] };
+	const errs: string[] = [];
+	const c = canaryListings(stable, { extensions: [{ id: "a", deprecated: "x", replacedBy: "missing" }, { id: "a", ref: "main" }, { id: "", repo: "o/r" }, { id: "b", typo: 1 } as never] }, errs);
+	expect(errs.join("\n")).toContain('duplicate id "a"');
+	expect(errs.join("\n")).toContain("needs an id");
+	expect(errs.join("\n")).toContain('unknown field "typo"');
+	const v = validateListings(c).join("\n");
+	for (const s of ["replacedBy must name another", "not a branch", '"repo" is required']) expect(v).toContain(s);
+	expect(canaryListings(stable, {} as never, (errs.length = 0, errs))).toBe(stable);
+	expect(errs).toEqual(["canary.json: extensions must be an array"]);
+});
+
+test("canary: shipped canary.json is valid and only retires quota-monitor for cliproxy-quota", () => {
+	const errs: string[] = [];
+	const c = canaryListings(good, readJson<Overlay>(CANARY_FILE), errs);
+	expect(errs).toEqual([]);
+	expect(validateListings(c)).toEqual([]);
+	expect(c.extensions.find((e) => e.id === "quota-monitor")).toMatchObject({ replacedBy: "cliproxy-quota" });
+	expect(good.extensions.some((e) => e.deprecated || e.id === "cliproxy-quota")).toBe(false);
+});
+
+test("canary: both catalogs build, the canary one from the same stable source", async () => {
+	const pkg = (id: string) => JSON.stringify({ manifest: { id, name: id.toUpperCase(), version: "1.0.0" } });
+	const fake = (async (url: string) => {
+		const m = /\/dist\/([\w-]+)\.json$/.exec(String(url));
+		return m ? new Response(pkg(m[1]!)) : new Response("", { status: 404 });
+	}) as unknown as typeof fetch;
+	const stable: Listings = { name: "m", extensions: [{ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: sha256Hex(pkg("old")) }] };
+	const canary = canaryOf(stable, { extensions: [{ id: "old", deprecated: "gone", replacedBy: "new" }, { id: "new", repo: "o/r", ref: C, sha256: sha256Hex(pkg("new")) }] });
+	const [a, b] = [await buildIndex(stable, { fetch: fake }), await buildIndex(canary, { fetch: fake })];
+	expect(a.extensions).toHaveLength(1);
+	expect(a.extensions[0]!.deprecated).toBeUndefined();
+	expect(b.extensions.map((e) => [e.id, e.deprecated, e.replacedBy])).toEqual([["old", "gone", "new"], ["new", undefined, undefined]]);
+	expect(() => canaryOf(stable, { extensions: [{ id: "old", nope: 1 } as never] })).toThrow("unknown field");
 });
