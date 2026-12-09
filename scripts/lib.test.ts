@@ -180,14 +180,19 @@ test("canary: removed drops a stable listing; misuse is reported", () => {
 	expect(errs.filter((e) => e.includes("stand alone"))).toHaveLength(2);
 });
 
-test("canary: shipped canary.json is valid and swaps quota-monitor for cliproxy-quota", () => {
+test("canary: hides the legacy quota listing and inherits the stable replacement", () => {
 	const errs: string[] = [];
 	const c = canaryListings(good, readJson<Overlay>(CANARY_FILE), errs);
 	expect(errs).toEqual([]);
 	expect(validateListings(c)).toEqual([]);
 	expect(c.extensions.some((e) => e.id === "quota-monitor")).toBe(false);
 	expect(c.extensions.some((e) => e.id === "cliproxy-quota")).toBe(true);
-	expect(good.extensions.some((e) => e.deprecated || e.id === "cliproxy-quota")).toBe(false);
+	const legacy = good.extensions.find((e) => e.id === "quota-monitor");
+	expect(legacy?.deprecated).toBeTruthy();
+	expect(legacy?.replacedBy).toBe("cliproxy-quota");
+	const replacement = good.extensions.find((e) => e.id === "cliproxy-quota");
+	expect(replacement).toBeDefined();
+	expect(c.extensions.find((e) => e.id === "cliproxy-quota")).toEqual(replacement);
 });
 
 test("canary: both catalogs build, the canary one from the same stable source", async () => {

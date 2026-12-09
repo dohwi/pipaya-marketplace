@@ -35,10 +35,10 @@
       "version": "1.0.0",
       "author": "dohwi",
       "license": "MIT",
-      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/8fc0db323730f25d794f5314aeddcb635768dde4/cliproxy-quota",
+      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/cliproxy-quota-v1.0.0/cliproxy-quota",
       "source": {
         "type": "url",
-        "url": "https://raw.githubusercontent.com/dohwi/pipaya-extensions/8fc0db323730f25d794f5314aeddcb635768dde4/cliproxy-quota/dist/cliproxy-quota.json",
+        "url": "https://raw.githubusercontent.com/dohwi/pipaya-extensions/cliproxy-quota-v1.0.0/cliproxy-quota/dist/cliproxy-quota.json",
         "sha256": "08a6dffb93d38fa7c36f79847f26aff57b3ffc2992a28823dab759876e01ad96"
       }
     }
