@@ -7,7 +7,9 @@
       "repo": "dohwi/pipaya-extensions",
       "dir": "quota-monitor",
       "ref": "quota-monitor-v0.15.6",
-      "sha256": "4e7fae6e21f16a3dee72fa9e3879f4b5348210b2bb56ad371e8b2e9eb8e60e6a"
+      "sha256": "4e7fae6e21f16a3dee72fa9e3879f4b5348210b2bb56ad371e8b2e9eb8e60e6a",
+      "deprecated": "CLIProxy Quota로 교체되었습니다 · Replaced by CLIProxy Quota (pipaya v0.11.2+)",
+      "replacedBy": "cliproxy-quota"
     },
     {
       "id": "server-sync",
@@ -16,6 +18,13 @@
       "dir": "server-sync",
       "ref": "server-sync-v0.19.1",
       "commit": "065a1519e7b7273c9687fb511c3d274149c27b5e"
+    },
+    {
+      "id": "cliproxy-quota",
+      "repo": "dohwi/pipaya-extensions",
+      "dir": "cliproxy-quota",
+      "ref": "cliproxy-quota-v1.0.0",
+      "sha256": "08a6dffb93d38fa7c36f79847f26aff57b3ffc2992a28823dab759876e01ad96"
     }
   ]
 }
