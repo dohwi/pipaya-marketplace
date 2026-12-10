@@ -24,7 +24,7 @@
 
 | 확장 | 종류 | 버전 | 설명 |
 |---|---|---|---|
-| [quota-monitor](https://github.com/dohwi/pipaya-extensions/tree/main/quota-monitor) | client | 0.6.6 | Claude, GPT, Antigravity 잔량 게이지를 헤더에 표시 (`ui-components` 권한 필요) |
+| [cliproxy-quota](https://github.com/dohwi/pipaya-extensions/tree/main/cliproxy-quota) | client | 1.1.1 | CLIProxyAPI 계정 잔량을 pipaya 잔량 표시줄에 표시 |
 | [server-sync](https://github.com/dohwi/pipaya-extensions/tree/main/server-sync) | server | 0.17.1 | 두 pipaya 서버의 설정·확장·스킬·모델 연결을 동기화 |
 
 ## 특징
@@ -47,7 +47,7 @@ bun scripts/market.ts list
 bun scripts/market.ts install server-sync    # 확장 폴더 하나를 ~/.pipaya/extensions/server-sync 로 복사
 curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://<server>/server-extensions/reload
 
-bun scripts/market.ts install quota-monitor  # quota-monitor.json 저장 후 pipaya 앱에서 가져오기
+bun scripts/market.ts install cliproxy-quota  # cliproxy-quota.json 저장 후 pipaya 앱에서 가져오기
 bun scripts/market.ts remove server-sync
 ```
 

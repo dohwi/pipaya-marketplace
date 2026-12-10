@@ -1,8 +1,3 @@
 {
-  "extensions": [
-    {
-      "id": "quota-monitor",
-      "removed": true
-    }
-  ]
+  "extensions": []
 }

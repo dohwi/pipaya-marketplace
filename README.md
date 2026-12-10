@@ -24,7 +24,7 @@ The public catalog of [pipaya](https://github.com/dohwi/pipaya) extensions. `mar
 
 | Extension | Kind | Version | What it does |
 |---|---|---|---|
-| [quota-monitor](https://github.com/dohwi/pipaya-extensions/tree/main/quota-monitor) | client | 0.6.6 | Claude, GPT and Antigravity quota gauges in the header (needs the `ui-components` permission) |
+| [cliproxy-quota](https://github.com/dohwi/pipaya-extensions/tree/main/cliproxy-quota) | client | 1.1.1 | Feeds CLIProxyAPI account quotas into pipaya's limit strip |
 | [server-sync](https://github.com/dohwi/pipaya-extensions/tree/main/server-sync) | server | 0.17.1 | Keeps two pipaya servers in step (settings, extensions, skills, models) |
 
 ## Features
@@ -47,7 +47,7 @@ bun scripts/market.ts list
 bun scripts/market.ts install server-sync    # copies one extension's folder to ~/.pipaya/extensions/server-sync
 curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://<server>/server-extensions/reload
 
-bun scripts/market.ts install quota-monitor  # saves quota-monitor.json, import it in the pipaya app
+bun scripts/market.ts install cliproxy-quota  # saves cliproxy-quota.json, import it in the pipaya app
 bun scripts/market.ts remove server-sync
 ```
 

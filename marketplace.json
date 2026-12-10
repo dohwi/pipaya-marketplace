@@ -3,15 +3,6 @@
   "description": "Community extensions for pipaya",
   "extensions": [
     {
-      "id": "quota-monitor",
-      "repo": "dohwi/pipaya-extensions",
-      "dir": "quota-monitor",
-      "ref": "quota-monitor-v0.15.6",
-      "sha256": "4e7fae6e21f16a3dee72fa9e3879f4b5348210b2bb56ad371e8b2e9eb8e60e6a",
-      "deprecated": "CLIProxy Quota로 교체되었습니다 · Replaced by CLIProxy Quota (pipaya v0.11.2+)",
-      "replacedBy": "cliproxy-quota"
-    },
-    {
       "id": "server-sync",
       "kind": "server",
       "repo": "dohwi/pipaya-extensions",
