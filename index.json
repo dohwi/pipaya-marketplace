@@ -3,26 +3,6 @@
   "description": "Community extensions for pipaya",
   "extensions": [
     {
-      "id": "quota-monitor",
-      "kind": "client",
-      "name": "Quota Monitor",
-      "description": "Claude · GPT · Mistral · Antigravity의 5시간·주간 잔량을 2줄 미니 막대 타일과 팝오버로 표시합니다(데스크톱 상단 바, 모바일 사이드바 상단). 두 가지 출처를 읽습니다: cliproxyapi-plugin-quota-monitor 플러그인을 설치한 CLIProxyAPI 서버(주소·관리 키를 넣은 경우), 그리고 pipaya 설정 → 에이전트 CLI에 로그인한 계정(Claude CLI · Codex CLI · AGY CLI 타일, 계정별 잔량). Antigravity는 좌측 Gemini · 우측 Claude 잔량입니다(Claude 미지원 풀은 Gemini만 표시).",
-      "descriptions": {
-        "ko": "Claude · GPT · Mistral · Antigravity의 5시간·주간 잔량을 2줄 미니 막대 타일과 팝오버로 표시합니다(데스크톱 상단 바, 모바일 사이드바 상단). 두 가지 출처를 읽습니다: cliproxyapi-plugin-quota-monitor 플러그인을 설치한 CLIProxyAPI 서버(주소·관리 키를 넣은 경우), 그리고 pipaya 설정 → 에이전트 CLI에 로그인한 계정(Claude CLI · Codex CLI · AGY CLI 타일, 계정별 잔량). Antigravity는 좌측 Gemini · 우측 Claude 잔량입니다(Claude 미지원 풀은 Gemini만 표시)."
-      },
-      "version": "0.15.6",
-      "author": "dohwi",
-      "license": "MIT",
-      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/quota-monitor-v0.15.6/quota-monitor",
-      "source": {
-        "type": "url",
-        "url": "https://raw.githubusercontent.com/dohwi/pipaya-extensions/quota-monitor-v0.15.6/quota-monitor/dist/quota-monitor.json",
-        "sha256": "4e7fae6e21f16a3dee72fa9e3879f4b5348210b2bb56ad371e8b2e9eb8e60e6a"
-      },
-      "deprecated": "CLIProxy Quota로 교체되었습니다 · Replaced by CLIProxy Quota (pipaya v0.11.2+)",
-      "replacedBy": "cliproxy-quota"
-    },
-    {
       "id": "server-sync",
       "kind": "server",
       "name": "Server Sync",
