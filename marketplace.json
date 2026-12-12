@@ -7,8 +7,8 @@
       "kind": "server",
       "repo": "dohwi/pipaya-extensions",
       "dir": "server-sync",
-      "ref": "server-sync-v0.21.0",
-      "commit": "02d48b458ac6f7610339c6f602069646cf39d4bb"
+      "ref": "server-sync-v0.21.1",
+      "commit": "ec93aebf180c09b493d785d6893e62ce706295db"
     },
     {
       "id": "cliproxy-quota",
