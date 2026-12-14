@@ -11,16 +11,16 @@
         "en": "Makes this server match a primary pipaya server. Connect with the link from the primary's Devices tab, then choose what to include or exclude in detail using .gitignore-style rules (syncignore) from the page, file, or agent. API keys, tokens, and unreviewed local extension code only travel when their security switches are turned on.",
         "ko": "이 서버를 기준 서버와 똑같이 맞춥니다. 기준 서버의 기기 탭에서 받은 연결 링크로 연결한 뒤, 상태 패널·파일·에이전트에서 .gitignore 방식의 동기화 규칙(syncignore)으로 동기화할 항목과 제외할 항목을 세밀하게 정할 수 있습니다. API 키·토큰과 직접 만든 확장 코드는 아래 보안 스위치를 켤 때만 넘어옵니다."
       },
-      "version": "0.22.0",
+      "version": "0.22.1",
       "author": "dohwi",
       "license": "MIT",
-      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/server-sync-v0.22.0/server-sync",
+      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/server-sync-v0.22.1/server-sync",
       "source": {
         "type": "git",
         "repo": "dohwi/pipaya-extensions",
         "dir": "server-sync",
-        "ref": "server-sync-v0.22.0",
-        "commit": "69dc7267a4c2bb77069e8cefa3790269b5307eb2"
+        "ref": "server-sync-v0.22.1",
+        "commit": "ffd1750740c8eaba33e9d8777fbf2199fb9dd74a"
       }
     },
     {
@@ -32,14 +32,14 @@
         "en": "Feeds the accounts of a CLIProxyAPI server (with the cliproxyapi-plugin-quota-monitor plugin) into pipaya's own limit strip: each provider (Claude, Codex, Gemini, Antigravity, Mistral) gets a CLIProxy tile beside the agent CLIs, every account with its 5-hour, weekly and monthly windows in the sheet. Draws nothing itself; needs a pipaya app with account limits.",
         "ko": "CLIProxyAPI 서버(cliproxyapi-plugin-quota-monitor 플러그인 설치)의 계정 잔량을 pipaya 앱의 잔량 표시줄에 넣어 줍니다. 공급자(Claude · Codex · Gemini · Antigravity · Mistral)마다 에이전트 CLI 옆에 CLIProxy 타일이 생기고, 계정별 5시간 · 주간 · 월간 잔량은 시트에서 봅니다. 화면은 앱이 그리며, 계정 잔량을 지원하는 pipaya 앱이 필요합니다."
       },
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "dohwi",
       "license": "MIT",
-      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/cliproxy-quota-v1.2.1/cliproxy-quota",
+      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/cliproxy-quota-v1.2.2/cliproxy-quota",
       "source": {
         "type": "url",
-        "url": "https://raw.githubusercontent.com/dohwi/pipaya-extensions/cliproxy-quota-v1.2.1/cliproxy-quota/dist/cliproxy-quota.json",
-        "sha256": "85c87de876b4fac637c49d866eb122d21f0ad6563401374f0e3f6056dbd85b7b"
+        "url": "https://raw.githubusercontent.com/dohwi/pipaya-extensions/cliproxy-quota-v1.2.2/cliproxy-quota/dist/cliproxy-quota.json",
+        "sha256": "355db3938b9e3251e212d5227e939dac13c9eacb19bd31dfc2b5c030cfff94d9"
       }
     }
   ]

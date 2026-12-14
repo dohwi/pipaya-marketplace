@@ -7,15 +7,15 @@
       "kind": "server",
       "repo": "dohwi/pipaya-extensions",
       "dir": "server-sync",
-      "ref": "server-sync-v0.22.0",
-      "commit": "69dc7267a4c2bb77069e8cefa3790269b5307eb2"
+      "ref": "server-sync-v0.22.1",
+      "commit": "ffd1750740c8eaba33e9d8777fbf2199fb9dd74a"
     },
     {
       "id": "cliproxy-quota",
       "repo": "dohwi/pipaya-extensions",
       "dir": "cliproxy-quota",
-      "ref": "cliproxy-quota-v1.2.1",
-      "sha256": "85c87de876b4fac637c49d866eb122d21f0ad6563401374f0e3f6056dbd85b7b"
+      "ref": "cliproxy-quota-v1.2.2",
+      "sha256": "355db3938b9e3251e212d5227e939dac13c9eacb19bd31dfc2b5c030cfff94d9"
     }
   ]
 }
