@@ -14,8 +14,8 @@
       "id": "cliproxy-quota",
       "repo": "dohwi/pipaya-extensions",
       "dir": "cliproxy-quota",
-      "ref": "cliproxy-quota-v1.2.2",
-      "sha256": "355db3938b9e3251e212d5227e939dac13c9eacb19bd31dfc2b5c030cfff94d9"
+      "ref": "cliproxy-quota-v1.2.3",
+      "sha256": "59780d7d8e183ccea7cf0a56d304ff2b8f3162d06ae36209b74244919ded8f3e"
     }
   ]
 }
