@@ -180,7 +180,7 @@ test("canary: removed drops a stable listing; misuse is reported", () => {
 	expect(errs.filter((e) => e.includes("stand alone"))).toHaveLength(2);
 });
 
-test("canary: the legacy quota listing is gone and only the replacement package pin differs", () => {
+test("canary: the legacy quota listing is gone and canary inherits the stable replacement", () => {
 	const errs: string[] = [];
 	const c = canaryListings(good, readJson<Overlay>(CANARY_FILE), errs);
 	expect(errs).toEqual([]);
@@ -190,11 +190,8 @@ test("canary: the legacy quota listing is gone and only the replacement package 
 	expect(c.extensions.some((e) => e.id === "cliproxy-quota")).toBe(true);
 	const replacement = good.extensions.find((e) => e.id === "cliproxy-quota");
 	expect(replacement).toBeDefined();
-	const preview = c.extensions.find((e) => e.id === "cliproxy-quota")!;
 	expect(replacement!.ref).toMatch(/^cliproxy-quota-v\d+\.\d+\.\d+$/);
-	expect(preview.ref).toMatch(/^cliproxy-quota-v\d+\.\d+\.\d+-canary\.\d+$/);
-	expect(preview.sha256).not.toEqual(replacement!.sha256);
-	expect(preview).toEqual({ ...replacement, ref: preview.ref, sha256: preview.sha256 });
+	expect(c.extensions.find((e) => e.id === "cliproxy-quota")).toEqual(replacement);
 });
 
 test("canary: both catalogs build, the canary one from the same stable source", async () => {

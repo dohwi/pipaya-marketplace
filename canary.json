@@ -1,9 +1,3 @@
 {
-  "extensions": [
-    {
-      "id": "cliproxy-quota",
-      "ref": "cliproxy-quota-v1.2.4-canary.1",
-      "sha256": "85706750db4cfeda607b37c99c61d1cba8a01800597732688972f813076fc453"
-    }
-  ]
+  "extensions": []
 }
