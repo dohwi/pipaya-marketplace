@@ -1,3 +1,9 @@
 {
-  "extensions": []
+  "extensions": [
+    {
+      "id": "server-sync",
+      "ref": "server-sync-v0.23.0-canary.1",
+      "commit": "820c350e23ba2047634c0f7ff37bf2a4de4ffa51"
+    }
+  ]
 }
