@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { CANARY_FILE, type Listings, type Overlay, canaryListings, readJson, LISTING_FILE, sha256Hex, validateListings } from "./lib.ts";
-import { buildIndex, canaryOf } from "./build-index.ts";
+import { CANARY_FILE, type Listings, type PreviewPins, previewListings, readJson, LISTING_FILE, sha256Hex, validateListings } from "./lib.ts";
+import { buildIndex, buildBoth } from "./build-index.ts";
 
 const good = readJson<Listings>(LISTING_FILE);
 const H = "a".repeat(64);
@@ -84,7 +84,7 @@ test("translations come from pipaya.descriptions of package.json", async () => {
 
 test("bump picks the newest release tag and never moves back", async () => {
 	const { bump, latestTag } = await import("./bump.ts");
-	expect(latestTag("x", ["x-v0.9.0", "x-v0.10.0", "x-v1.0.0-rc.1", "xy-v9.0.0", "x-vnope"])).toBe("x-v0.10.0");
+	expect(latestTag("x", ["x-v0.9.0", "x-v0.10.0", "x-v1.0.0-rc.1", "x-v9.0.0-canary.1", "x-v01.0.0", "x-v9007199254740992.0.0", "xy-v9.0.0", "x-vnope"])).toBe("x-v0.10.0");
 	expect(latestTag("x", ["y-v1.0.0"])).toBeUndefined();
 	const fake = (async (url: string) => {
 		const u = String(url);
@@ -137,74 +137,70 @@ test("the index carries deprecated and replacedBy as listed", async () => {
 	expect(one.extensions[0]!.replacedBy).toBeUndefined();
 });
 
-test("canary: stable listings with canary.json applied, stable left as is", () => {
-	const stable: Listings = { name: "m", extensions: [
-		{ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: H },
-		{ id: "s", kind: "server", repo: "o/r", ref: "s-v1.0.0", commit: C },
-	] };
-	const before = JSON.stringify(stable);
-	const errs: string[] = [];
-	const c = canaryListings(stable, { extensions: [
-		{ id: "old", deprecated: "Replaced", replacedBy: "new" },
-		{ id: "new", repo: "o/r", dir: "new", ref: C, sha256: H },
-	] }, errs);
-	expect(errs).toEqual([]);
-	expect(JSON.stringify(stable)).toBe(before);
-	expect(c.extensions.map((e) => e.id)).toEqual(["old", "s", "new"]);
-	expect(c.extensions[0]).toEqual({ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: H, deprecated: "Replaced", replacedBy: "new" });
-	expect(validateListings(c)).toEqual([]);
-});
+const server: Listings = { name: "m", extensions: [{ id: "s", kind: "server", repo: "o/r", dir: "s", ref: "s-v1.9.0", commit: C }] };
+const pin = { id: "s", ref: "s-v1.10.0-canary.2", commit: "b".repeat(40) };
+const pins = { extensions: [pin] };
 
-test("canary: overlay mistakes are reported", () => {
-	const stable: Listings = { name: "m", extensions: [{ id: "a", repo: "o/r", ref: "a-v1.0.0", sha256: H }] };
+test("shipped preview pins are valid and the retired quota listing stays gone", () => {
 	const errs: string[] = [];
-	const c = canaryListings(stable, { extensions: [{ id: "a", deprecated: "x", replacedBy: "missing" }, { id: "a", ref: "main" }, { id: "", repo: "o/r" }, { id: "b", typo: 1 } as never] }, errs);
-	expect(errs.join("\n")).toContain('duplicate id "a"');
-	expect(errs.join("\n")).toContain("needs an id");
-	expect(errs.join("\n")).toContain('unknown field "typo"');
-	const v = validateListings(c).join("\n");
-	for (const s of ["replacedBy must name another", "not a branch", '"repo" is required']) expect(v).toContain(s);
-	expect(canaryListings(stable, {} as never, (errs.length = 0, errs))).toBe(stable);
-	expect(errs).toEqual(["canary.json: extensions must be an array"]);
-});
-
-test("canary: removed drops a stable listing; misuse is reported", () => {
-	const stable: Listings = { name: "m", extensions: [{ id: "a", repo: "o/r", ref: "a-v1.0.0", sha256: H }, { id: "b", repo: "o/r", ref: "b-v1.0.0", sha256: H }] };
-	const errs: string[] = [];
-	const c = canaryListings(stable, { extensions: [{ id: "a", removed: true }] }, errs);
+	previewListings(good, readJson<PreviewPins>(CANARY_FILE), errs);
 	expect(errs).toEqual([]);
-	expect(c.extensions.map((e) => e.id)).toEqual(["b"]);
-	expect(stable.extensions).toHaveLength(2);
-	canaryListings(stable, { extensions: [{ id: "x", removed: true }, { id: "b", removed: true, ref: "b-v2.0.0" }, { id: "a", removed: false as never }] }, errs);
-	expect(errs.join("\n")).toContain('"x" is removed but not listed');
-	expect(errs.filter((e) => e.includes("stand alone"))).toHaveLength(2);
-});
-
-test("canary: the legacy quota listing is gone and canary inherits the stable replacement", () => {
-	const errs: string[] = [];
-	const c = canaryListings(good, readJson<Overlay>(CANARY_FILE), errs);
-	expect(errs).toEqual([]);
-	expect(validateListings(c)).toEqual([]);
 	expect(good.extensions.some((e) => e.id === "quota-monitor")).toBe(false);
-	expect(c.extensions.some((e) => e.id === "quota-monitor")).toBe(false);
-	expect(c.extensions.some((e) => e.id === "cliproxy-quota")).toBe(true);
-	const replacement = good.extensions.find((e) => e.id === "cliproxy-quota");
-	expect(replacement).toBeDefined();
-	expect(replacement!.ref).toMatch(/^cliproxy-quota-v\d+\.\d+\.\d+$/);
-	expect(c.extensions.find((e) => e.id === "cliproxy-quota")).toEqual(replacement);
+	expect(good.extensions.find((e) => e.id === "cliproxy-quota")?.ref).toMatch(/^cliproxy-quota-v\d+\.\d+\.\d+$/);
 });
 
-test("canary: both catalogs build, the canary one from the same stable source", async () => {
-	const pkg = (id: string) => JSON.stringify({ manifest: { id, name: id.toUpperCase(), version: "1.0.0" } });
-	const fake = (async (url: string) => {
-		const m = /\/dist\/([\w-]+)\.json$/.exec(String(url));
-		return m ? new Response(pkg(m[1]!)) : new Response("", { status: 404 });
+test("preview pins cannot add, remove, redirect, inherit a pin or change kind", () => {
+	for (const extensions of [
+		[pin, pin], [null], [{ ...pin, id: "other", ref: "other-v1.10.0-canary.2" }],
+		[{ ...pin, removed: true }], [{ ...pin, kind: "client" }], [{ ...pin, repo: "other/repo" }],
+		[{ ...pin, commit: undefined }], [{ ...pin, commit: H }], [{ ...pin, sha256: H }],
+		...["1.10.0", "2.0.0-rc.1", "2.0.0-canary.01", "02.0.0-canary.1", "2.0.0-canary.9007199254740992"].map((v) => [{ ...pin, ref: `s-v${v}` }]),
+	]) {
+		const errs: string[] = [];
+		previewListings(server, { extensions } as PreviewPins, errs);
+		expect(errs.length).toBeGreaterThan(0);
+	}
+});
+
+function serverFetch(version = "1.10.0-canary.2", status = 200, stable = "1.9.0") {
+	return (async (url: string) => {
+		const preview = url.includes("-canary.");
+		if (preview && status !== 200) return new Response(null, { status });
+		if (url.includes("/commits/")) return Response.json({ sha: preview ? pin.commit : C });
+		return Response.json({ version: preview ? version : stable });
 	}) as unknown as typeof fetch;
-	const stable: Listings = { name: "m", extensions: [{ id: "old", repo: "o/r", ref: "old-v1.0.0", sha256: sha256Hex(pkg("old")) }] };
-	const canary = canaryOf(stable, { extensions: [{ id: "old", deprecated: "gone", replacedBy: "new" }, { id: "new", repo: "o/r", ref: C, sha256: sha256Hex(pkg("new")) }] });
-	const [a, b] = [await buildIndex(stable, { fetch: fake }), await buildIndex(canary, { fetch: fake })];
-	expect(a.extensions).toHaveLength(1);
-	expect(a.extensions[0]!.deprecated).toBeUndefined();
-	expect(b.extensions.map((e) => [e.id, e.deprecated, e.replacedBy])).toEqual([["old", "gone", "new"], ["new", undefined, undefined]]);
-	expect(() => canaryOf(stable, { extensions: [{ id: "old", nope: 1 } as never] })).toThrow("unknown field");
+}
+
+test("one catalog, identical legacy mirror, stable entries unchanged", async () => {
+	const fetch = serverFetch();
+	const stable = await buildIndex(server, { fetch });
+	expect(stable.previews).toBeUndefined();
+	const [index, mirror] = await buildBoth(server, { fetch, pins });
+	expect(index![1]).toBe(mirror![1]);
+	const catalog = JSON.parse(index![1]);
+	expect(catalog.extensions).toEqual(stable.extensions);
+	expect(catalog.previews).toEqual([{ ...stable.extensions[0], version: "1.10.0-canary.2", homepage: `https://github.com/o/r/tree/${pin.ref}/s`, source: { type: "git", repo: "o/r", dir: "s", ref: pin.ref, commit: pin.commit } }]);
+});
+
+test("stable catches up or passes a preview without fetching it; withdrawn tags are optional", async () => {
+	for (const stable of ["1.10.0", "2.0.0"]) {
+		expect((await buildIndex(server, { pins, fetch: serverFetch(undefined, 500, stable) })).previews).toBeUndefined();
+	}
+	expect((await buildIndex(server, { pins, fetch: serverFetch(undefined, 404) })).previews).toBeUndefined();
+	await expect(buildIndex(server, { pins, fetch: serverFetch(undefined, 500) })).rejects.toThrow("500");
+	await expect(buildIndex(server, { pins, fetch: serverFetch("1.10.0") })).rejects.toThrow("preview version");
+	await expect(buildIndex(server, { fetch: serverFetch(undefined, 200, "1.9.0-canary.3") })).rejects.toThrow("stable");
+	await expect(buildIndex(server, { pins: { extensions: [{ ...pin, commit: C }] }, fetch: serverFetch() })).rejects.toThrow("points to");
+});
+
+test("client preview uses its own verified package", async () => {
+	const pkg = (version: string) => JSON.stringify({ manifest: { id: "ui", name: "UI", version } });
+	const stable = pkg("1.0.0"), preview = pkg("1.0.1-canary.1");
+	const src = { name: "m", extensions: [{ id: "ui", repo: "o/r", ref: "ui-v1.0.0", sha256: sha256Hex(stable) }] };
+	const override = { id: "ui", ref: "ui-v1.0.1-canary.1", sha256: sha256Hex(preview) };
+	const fetch = (async (url: string) => new Response(url.includes(override.ref) ? preview : stable)) as unknown as typeof globalThis.fetch;
+	const options = { fetch, pins: { extensions: [override] } };
+	expect((await buildIndex(src, options)).previews?.[0]).toMatchObject({ id: "ui", kind: "client", version: "1.0.1-canary.1", source: { sha256: override.sha256 } });
+	override.sha256 = H;
+	await expect(buildIndex(src, options)).rejects.toThrow("sha256 mismatch");
 });
