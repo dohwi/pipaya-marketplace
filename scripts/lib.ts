@@ -1,10 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const ROOT = join(import.meta.dir, "..");
 export const LISTING_FILE = join(ROOT, "marketplace.json");
 export const INDEX_FILE = join(ROOT, "index.json");
-/** Canary channel: changes on top of marketplace.json, built into canary-index.json. */
+/** Explicit preview pins and the legacy URL for the same index. */
 export const CANARY_FILE = join(ROOT, "canary.json");
 export const CANARY_INDEX_FILE = join(ROOT, "canary-index.json");
 
@@ -30,7 +30,7 @@ export type Entry = {
 	/** Copied from the listing: the id that replaces it. */
 	replacedBy?: string;
 };
-export type Catalog = { name: string; description?: string; extensions: Entry[] };
+export type Catalog = { name: string; description?: string; extensions: Entry[]; previews?: Entry[] };
 
 export const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const REPO = /^[\w.-]+\/[\w.-]+$/;
@@ -72,34 +72,38 @@ export function validateListings(c: Listings, root = ROOT): string[] {
 	return errs;
 }
 
-/**
- * canary.json: each entry changes the stable listing of the same id (fields merged over it), drops it (`"removed": true`)
- * or, for a new id, adds a full listing at the end.
- */
-const LISTING_KEYS = new Set(["id", "kind", "repo", "dir", "ref", "sha256", "commit", "deprecated", "replacedBy", "removed"]);
-export type Overlay = { extensions: (Partial<Listing> & { id: string; removed?: true })[] };
+export type PreviewPins = { extensions: Pick<Listing, "id" | "ref" | "sha256" | "commit">[] };
 
-/** The canary listings: stable ones with the overlay applied. Problems with the overlay itself go to `errs`. */
-export function canaryListings(stable: Listings, overlay: Overlay, errs: string[] = []): Listings {
-	if (!overlay || !Array.isArray(overlay.extensions)) { errs.push("canary.json: extensions must be an array"); return stable; }
-	const extensions = stable.extensions.map((l) => ({ ...l }));
+/** Pipaya versions use safe integers without leading zeroes. */
+export function versionParts(v: string, preview = false): number[] | null {
+	const pattern = preview ? /^(\d+)\.(\d+)\.(\d+)-canary\.(\d+)$/ : /^(\d+)\.(\d+)\.(\d+)$/;
+	const parts = pattern.exec(v)?.slice(1);
+	return parts?.every((p) => Number.isSafeInteger(Number(p)) && String(Number(p)) === p) ? parts.map(Number) : null;
+}
+
+/** Compare release cores only: a canary of the same core always precedes stable. */
+export const compareCore = (a: number[], b: number[]) => a[0]! - b[0]! || a[1]! - b[1]! || a[2]! - b[2]!;
+
+/** Only a new ref and its own pin may differ. Never inherit a stable pin. */
+export function previewListings(stable: Listings, pins: PreviewPins, errs: string[]): Listing[] {
+	const previews: Listing[] = [];
+	if (!Array.isArray(pins?.extensions)) { errs.push("canary.json: extensions must be an array"); return previews; }
 	const seen = new Set<string>();
-	for (const o of overlay.extensions) {
-		if (typeof o?.id !== "string" || !o.id) { errs.push("canary.json: every entry needs an id"); continue; }
-		if (seen.has(o.id)) errs.push(`canary.json: duplicate id "${o.id}"`);
-		for (const k of Object.keys(o)) if (!LISTING_KEYS.has(k)) errs.push(`canary.json: "${o.id}" has unknown field "${k}"`);
-		seen.add(o.id);
-		const i = extensions.findIndex((l) => l.id === o.id);
-		if ("removed" in o) {
-			if (o.removed !== true || Object.keys(o).length !== 2) errs.push(`canary.json: "${o.id}" removed must be true and stand alone`);
-			else if (i < 0) errs.push(`canary.json: "${o.id}" is removed but not listed in marketplace.json`);
-			else extensions.splice(i, 1);
-			continue;
-		}
-		if (i >= 0) extensions[i] = { ...extensions[i]!, ...o };
-		else extensions.push({ ...o } as Listing);
+	for (const p of pins.extensions) {
+		const at = `canary.json: "${p?.id}"`;
+		const base = stable.extensions.find((l) => l.id === p?.id);
+		if (!base) { errs.push(`${at}: must name an existing extension`); continue; }
+		if (seen.has(p.id)) errs.push(`${at}: duplicate id`);
+		seen.add(p.id);
+		const pin = base.kind === "server" ? "commit" : "sha256";
+		for (const k of Object.keys(p)) if (!["id", "ref", pin].includes(k)) errs.push(`${at}: unexpected field "${k}"`);
+		const prefix = `${base.id}-v`;
+		if (typeof p.ref !== "string" || !p.ref.startsWith(prefix) || !versionParts(p.ref.slice(prefix.length), true)) errs.push(`${at}: expected ${prefix}X.Y.Z-canary.N`);
+		const hash = p[pin];
+		if (typeof hash !== "string" || !(pin === "commit" ? HEX40 : HEX64).test(hash)) errs.push(`${at}: invalid ${pin}`);
+		previews.push({ ...base, ref: p.ref, [pin]: hash });
 	}
-	return { ...stable, extensions };
+	return previews;
 }
 
 export function loadIndex(): Catalog {

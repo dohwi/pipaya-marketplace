@@ -67,10 +67,10 @@ Set `PIPAYA_MARKET_URL` to a raw `index.json` URL to read a remote catalog.
 
 - **Server extension**: put `index.ts` and `package.json` (`name`, `version`, `description`, `license`, `author`) in the folder (or at the repository root). Tag a release, then run `bun scripts/pin.ts my-ext my-ext-v1.0.0` to record the commit the tag points to; CI and the installer refuse it if the tag later moves. Installing copies that folder only.
 - **Client extension**: tag a release that contains `<dir>/dist/<id>.json`, then run `bun scripts/pin.ts my-ui my-ui-v1.0.0` to record the tag and its `sha256`. `ref` must be a tag or commit, never a branch.
-- Run `bun scripts/build-index.ts` and commit the generated `index.json` (the app reads it; CI fails when it is stale).
+- Run `bun scripts/build-index.ts` and commit the generated `index.json` and `canary-index.json` (the app reads it; CI fails when it is stale).
 - **Updates follow the tags.** Once listed, a new tag `<id>-v<x.y.z>` is all it takes: the `bump` workflow pins the newest one and rebuilds `index.json` (hourly, on a release notice, or `bun scripts/bump.ts` locally). It never moves a listing back, and skips pre-releases.
 - **Retiring one.** Keep the listing (older apps still install it) and add `"deprecated": "<why, one line>"`, plus `"replacedBy": "<id>"` when another listing takes its place. The index carries both; the app shows the retired card after the live ones and points to the replacement.
-- **Canary channel.** `canary.json` lists only what differs for canary apps: an entry with an existing id is merged over that listing (e.g. another `ref` + `sha256`) or drops it with `"removed": true`, a new id is a full listing added at the end. `build-index.ts` and `bump` write `canary-index.json` from `marketplace.json` + `canary.json`, so canary keeps every stable listing current; `index.json` never sees the overrides.
+- **Previews are opt-in.** `extensions` in `index.json` always contains the default stable releases. To publish a preview, maintainers add an existing `id`, `ref` (`<id>-vX.Y.Z-canary.N`) and its own `commit` (server) or `sha256` (client) to `extensions` in `canary.json`. The optional top-level `previews` array uses the same entry format. Kind, repo and folder come from stable; previews cannot add or remove listings. Use safe nonnegative integers without leading zeros. The package version must match the tag and `X.Y.Z` must exceed stable. Once stable catches up or the tag disappears, the preview is omitted; no previews means no `previews` field. Remove the pin and rebuild to withdraw a preview. `canary-index.json` is a byte-for-byte mirror for older apps.
 
 ## Project structure
 
@@ -78,8 +78,8 @@ Set `PIPAYA_MARKET_URL` to a raw `index.json` URL to read a remote catalog.
 pipaya-marketplace/
 ├── marketplace.json      # where each extension lives (hand-written)
 ├── index.json            # generated: names, versions, licenses
-├── canary.json           # canary-only overrides and additions (hand-written)
-├── canary-index.json     # generated: stable + canary.json, read by canary apps
+├── canary.json           # explicit preview pins (hand-written)
+├── canary-index.json     # legacy mirror of index.json
 ├── scripts/              # market.ts CLI, build-index.ts, pin.ts, bump.ts, tests
 └── .github/              # CI and README assets
 ```

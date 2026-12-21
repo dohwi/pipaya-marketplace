@@ -4,29 +4,22 @@
 // The release of an extension is its tag: once `<id>-v1.2.3` exists, this pins it (commit or sha256, same as pin.ts)
 // and the catalog follows. CI runs it on a timer, so a maintainer only bumps the version in the extension's package.json.
 import { writeFileSync } from "node:fs";
-import { type Listing, type Listings, LISTING_FILE, readJson, sha256Hex } from "./lib.ts";
+import { type Listing, type Listings, LISTING_FILE, compareCore, versionParts, readJson, sha256Hex } from "./lib.ts";
 import { buildBoth } from "./build-index.ts";
-
-/** `1.2.3` or `1.2.3-rc.1` as comparable parts; null for anything else. Pre-releases are never picked. */
-const semver = (v: string): number[] | null => {
-	const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v);
-	return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
-};
-const newer = (a: number[], b: number[]) => a[0]! - b[0]! || a[1]! - b[1]! || a[2]! - b[2]!;
 
 /** The newest release tag of `id` among `tags` (`<id>-v<x.y.z>`), or undefined. */
 export function latestTag(id: string, tags: string[]): string | undefined {
 	let best: { tag: string; v: number[] } | undefined;
 	for (const tag of tags) {
 		if (!tag.startsWith(`${id}-v`)) continue;
-		const v = semver(tag.slice(id.length + 2));
-		if (v && (!best || newer(v, best.v) > 0)) best = { tag, v };
+		const v = versionParts(tag.slice(id.length + 2));
+		if (v && (!best || compareCore(v, best.v) > 0)) best = { tag, v };
 	}
 	return best?.tag;
 }
 
 /** The version a listing's ref names, when it is a release tag of its id. */
-const refVersion = (l: Listing) => (l.ref.startsWith(`${l.id}-v`) ? semver(l.ref.slice(l.id.length + 2)) : null);
+const refVersion = (l: Listing) => (l.ref.startsWith(`${l.id}-v`) ? versionParts(l.ref.slice(l.id.length + 2)) : null);
 
 type Get = typeof fetch;
 
@@ -44,9 +37,9 @@ export async function bump(src: Listings, o: { fetch?: Get; token?: string } = {
 	for (const l of src.extensions) {
 		const tag = latestTag(l.id, await tagsOf(l.repo, l.id, get, headers));
 		const have = refVersion(l);
-		const want = tag ? semver(tag.slice(l.id.length + 2)) : null;
+		const want = tag ? versionParts(tag.slice(l.id.length + 2)) : null;
 		// Never move back, and leave a listing pinned to something other than a release tag alone.
-		if (!tag || !want || !have || newer(want, have) <= 0) continue;
+		if (!tag || !want || !have || compareCore(want, have) <= 0) continue;
 		if (l.kind === "server") {
 			const r = await get(`https://api.github.com/repos/${l.repo}/commits/${tag}`, { headers });
 			const sha = r.ok ? ((await r.json()) as { sha?: string }).sha : undefined;
@@ -70,7 +63,7 @@ if (import.meta.main) {
 	const moved = await bump(src, { token });
 	if (!moved.length) { console.log("every listing is on its newest tag"); process.exit(0); }
 	// Build first: a tag whose package does not read stops here, before anything is written.
-	// The canary catalog is stable plus canary.json, so it follows the same releases.
+	// Re-evaluate preview eligibility against the new stable versions without editing canary.json.
 	const out = await buildBoth(src, { token });
 	writeFileSync(LISTING_FILE, JSON.stringify(src, null, 2) + "\n");
 	for (const [file, text] of out) writeFileSync(file, text);
