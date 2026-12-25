@@ -2,8 +2,8 @@
   "extensions": [
     {
       "id": "server-sync",
-      "ref": "server-sync-v0.24.2-canary.1",
-      "commit": "73702713e91ab45093e71cc722bb16138bffec8c"
+      "ref": "server-sync-v0.24.2-canary.2",
+      "commit": "6eec549d665b67637aa07a555d849eb48c7de724"
     }
   ]
 }
