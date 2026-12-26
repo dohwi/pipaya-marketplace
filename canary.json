@@ -4,6 +4,11 @@
       "id": "server-sync",
       "ref": "server-sync-v0.24.2-canary.4",
       "commit": "1322f0a4c333823dc3f53e32787035b4b37bf474"
+    },
+    {
+      "id": "cliproxy-quota",
+      "ref": "cliproxy-quota-v1.2.5-canary.1",
+      "sha256": "bb3cfc8335a4dacf70d5801173ecf231b3a4ca0ea015d0b847c7a51605968857"
     }
   ]
 }
