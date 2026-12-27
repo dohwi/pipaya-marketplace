@@ -53,16 +53,16 @@
         "en": "Sync settings and files across servers. Choose what to share with syncignore.",
         "ko": "서버 간 설정과 파일을 동기화합니다. 공유할 항목은 syncignore에서 선택하세요."
       },
-      "version": "0.24.2-canary.11",
+      "version": "0.24.2-canary.12",
       "author": "dohwi",
       "license": "MIT",
-      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/server-sync-v0.24.2-canary.11/server-sync",
+      "homepage": "https://github.com/dohwi/pipaya-extensions/tree/server-sync-v0.24.2-canary.12/server-sync",
       "source": {
         "type": "git",
         "repo": "dohwi/pipaya-extensions",
         "dir": "server-sync",
-        "ref": "server-sync-v0.24.2-canary.11",
-        "commit": "83612fabf882dcfe9e7a24bde7a1e927e248375a"
+        "ref": "server-sync-v0.24.2-canary.12",
+        "commit": "c875ba66008ded66495800e78e7699acbac26959"
       }
     },
     {
