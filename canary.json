@@ -2,8 +2,8 @@
   "extensions": [
     {
       "id": "server-sync",
-      "ref": "server-sync-v0.24.2-canary.10",
-      "commit": "ecbf1f9badc0bf530031aefded34087e03108b32"
+      "ref": "server-sync-v0.24.2-canary.11",
+      "commit": "83612fabf882dcfe9e7a24bde7a1e927e248375a"
     },
     {
       "id": "cliproxy-quota",
