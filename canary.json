@@ -2,13 +2,13 @@
   "extensions": [
     {
       "id": "server-sync",
-      "ref": "server-sync-v0.24.2-canary.6",
-      "commit": "7e39ece1e3bf807fc04663b4088603739507a1e8"
+      "ref": "server-sync-v0.24.2-canary.7",
+      "commit": "d19a5471e0af8c46608f5939fffaeefeab2f33d9"
     },
     {
       "id": "cliproxy-quota",
-      "ref": "cliproxy-quota-v1.2.5-canary.1",
-      "sha256": "bb3cfc8335a4dacf70d5801173ecf231b3a4ca0ea015d0b847c7a51605968857"
+      "ref": "cliproxy-quota-v1.2.5-canary.2",
+      "sha256": "161acd34549910876b0c740954a0317ade55f9a23e768cfb8faa591c5e63a283"
     }
   ]
 }
